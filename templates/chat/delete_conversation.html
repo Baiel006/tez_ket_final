@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить переписку - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-trash"></i> Удаление переписки</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Внимание!</h5>
+                    <p class="mb-0">Вы собираетесь удалить всю переписку с {{ recipient.username }}.</p>
+                </div>
+                
+                <div class="recipient-info p-4 mb-4 border rounded bg-light">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4361ee, #3a56d4); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+                                {{ recipient.username|first|upper }}
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">{{ recipient.username }}</h5>
+                            <p class="mb-0">
+                                <span class="badge bg-{% if recipient.user_type == 'driver' %}primary{% else %}success{% endif %}">
+                                    {{ recipient.get_user_type_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-info-circle"></i> Что произойдет:</h6>
+                    <ul class="mb-0">
+                        <li>Вся история переписки будет удалена</li>
+                        <li>Это действие нельзя отменить</li>
+                        <li>Сообщения будут удалены только у вас</li>
+                        <li>У пользователя {{ recipient.username }} переписка останется</li>
+                    </ul>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Да, удалить переписку
+                        </button>
+                        <a href="{% url 'chat_home' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Нет, вернуться к чатам
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+</html>{% extends 'base.html' %}
+
+{% block title %}Поиск поездок - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Фильтры</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{% url 'search_trips' %}">
+                    <div class="mb-3">
+                        <label for="q" class="form-label">Откуда/Куда</label>
+                        <input type="text" class="form-control" id="q" name="q" value="{{ query|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Дата</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ date_filter|default:'' }}">
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="min_price" class="form-label">Цена от</label>
+                            <input type="number" class="form-control" id="min_price" name="min_price">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="max_price" class="form-label">Цена до</label>
+                            <input type="number" class="form-control" id="max_price" name="max_price">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Применить фильтры</button>
+                    <a href="{% url 'search_trips' %}" class="btn btn-outline-secondary w-100 mt-2">Сбросить</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Найдено поездок: {{ trips.count }}</h3>
+            <a href="{% url 'create_trip' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать поездку
+            </a>
+        </div>
+
+        {% if trips %}
+            {% for trip in trips %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5 class="card-title">{{ trip.origin }} → {{ trip.destination }}</h5>
+                            <p class="card-text">
+                                <i class="bi bi-calendar"></i> {{ trip.date|date:"d.m.Y" }}
+                                <i class="bi bi-clock ms-3"></i> {{ trip.time|time:"H:i" }}
+                                <i class="bi bi-cash ms-3"></i> {{ trip.price }} сом
+                                <i class="bi bi-person-check ms-3"></i> {{ trip.available_seats }} мест
+                            </p>
+                            <p class="card-text">
+                                <i class="bi bi-person"></i> {{ trip.driver.username }}
+                                {% if trip.car_model %}
+                                <span class="ms-3"><i class="bi bi-car-front"></i> {{ trip.car_model }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'trip_detail' trip.id %}" class="btn btn-primary">Подробнее</a>
+                            {% if user.is_authenticated and user != trip.driver %}
+                            <a href="{% url 'book_trip' trip.id %}" class="btn btn-success">Забронировать</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Поездки не найдены. Попробуйте изменить параметры поиска.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

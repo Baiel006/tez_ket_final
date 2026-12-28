@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Написать сообщение - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-chat-text"></i> Написать сообщение</h4>
+            </div>
+            <div class="card-body">
+                <div class="recipient-info mb-4 p-3 border rounded bg-light">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4361ee, #3a56d4); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+                                {{ recipient.username|first|upper }}
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">{{ recipient.username }}</h5>
+                            <p class="mb-0 text-muted">
+                                <span class="badge bg-{% if recipient.user_type == 'driver' %}primary{% else %}success{% endif %}">
+                                    {{ recipient.get_user_type_display }}
+                                </span>
+                                {% if recipient.email %}
+                                <span class="ms-2"><i class="bi bi-envelope"></i> {{ recipient.email }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ваше сообщение:</label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                            <div class="text-danger small">{{ form.message.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <input type="hidden" name="recipient" value="{{ recipient.id }}">
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send"></i> Отправить сообщение
+                        </button>
+                        <a href="{% url 'user_detail' recipient.username %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Вернуться к профилю
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb"></i> Советы для эффективного общения:</h5>
+                <ul class="mb-0">
+                    <li>Представьтесь и укажите цель сообщения</li>
+                    <li>Будьте вежливы и уважительны</li>
+                    <li>Укажите удобное время для связи</li>
+                    <li>Задавайте конкретные вопросы</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+</style>
+{% endblock %}

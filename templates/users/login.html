@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Вход в систему</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Логин</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Пароль</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small">{{ form.password.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">
+                            <a href="#">Забыли пароль?</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">Запомнить меня</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </button>
+                    </div>
+
+                    <!-- Сообщения об ошибках формы -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mt-3">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Системные сообщения -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- ОТЛАДКА БЛОКИРОВКИ (временно) -->
+                    {% if debug %}
+                    <div class="card mt-3 bg-light">
+                        <div class="card-body">
+                            <h6>🔍 Отладка блокировки:</h6>
+                            <p>Попробуйте ввести неправильный пароль 5 раз</p>
+                            <p class="text-muted small">Проверьте консоль сервера для деталей</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-2">Нет аккаунта?</p>
+                    <a href="{% url 'register' %}" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> Зарегистрироваться
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">
+                    Демо-доступы:<br>
+                    Водитель: driver / TezKet2025!<br>
+                    Пассажир: passenger / TezKet2025!
+                </small>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <h5>Хотите попробовать?</h5>
+                <p>Используйте тестовые аккаунты чтобы оценить возможности сервиса</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <form method="post" action="{% url 'login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="username" value="driver">
+                            <input type="hidden" name="password" value="TezKet2025!">
+                            <button type="submit" class="btn btn-outline-primary w-100 mb-2">
+                                Войти как Водитель
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="post" action="{% url 'login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="username" value="passenger">
+                            <input type="hidden" name="password" value="TezKet2025!">
+                            <button type="submit" class="btn btn-outline-success w-100 mb-2">
+                                Войти как Пассажир
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    .btn-lg {
+        padding: 12px;
+    }
+</style>
+{% endblock %}

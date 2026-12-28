@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Создать поездку - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Создать новую поездку</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="id_origin" class="form-label">Откуда *</label>
+                            {{ form.origin }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_destination" class="form-label">Куда *</label>
+                            {{ form.destination }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="id_date" class="form-label">Дата *</label>
+                            {{ form.date }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_time" class="form-label">Время *</label>
+                            {{ form.time }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="id_price" class="form-label">Цена (сом) *</label>
+                            {{ form.price }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_available_seats" class="form-label">Количество мест *</label>
+                            {{ form.available_seats }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Дополнительная информация</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Создать поездку</button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Стили для полей формы */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    textarea {
+        min-height: 100px;
+    }
+</style>
+{% endblock %}

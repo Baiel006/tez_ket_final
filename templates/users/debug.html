@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Info</title>
+</head>
+<body>
+    <h1>Информация об аутентификации</h1>
+
+    <h2>Данные пользователя:</h2>
+    <ul>
+        <li>Пользователь: {{ user }}</li>
+        <li>Аутентифицирован: {{ user.is_authenticated }}</li>
+        <li>Имя пользователя: {{ user.username }}</li>
+        <li>Email: {{ user.email }}</li>
+        <li>Тип: {{ user.user_type }}</li>
+        <li>Staff: {{ user.is_staff }}</li>
+        <li>Superuser: {{ user.is_superuser }}</li>
+    </ul>
+
+    <h2>Сессия:</h2>
+    <pre>{{ request.session }}</pre>
+
+    <h2>Запрос:</h2>
+    <pre>Method: {{ request.method }}
+Path: {{ request.path }}
+User: {{ request.user }}
+</pre>
+</body>
+</html>

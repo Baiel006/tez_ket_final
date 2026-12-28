@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Отменить бронирование - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0"><i class="bi bi-x-circle"></i> Отмена бронирования</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Подтверждение отмены</h5>
+                    <p class="mb-0">Вы собираетесь отменить бронирование.</p>
+                </div>
+                
+                <div class="booking-details p-4 mb-4 border rounded bg-light">
+                    <h5>{{ booking.trip.origin }} → {{ booking.trip.destination }}</h5>
+                    <p class="mb-2">
+                        <i class="bi bi-calendar"></i> <strong>Дата:</strong> {{ booking.trip.date|date:"d.m.Y" }}<br>
+                        <i class="bi bi-clock"></i> <strong>Время:</strong> {{ booking.trip.time|time:"H:i" }}<br>
+                        <i class="bi bi-person"></i> <strong>Водитель:</strong> {{ booking.trip.driver.username }}<br>
+                        <i class="bi bi-people"></i> <strong>Мест забронировано:</strong> {{ booking.seats }}<br>
+                        <i class="bi bi-cash"></i> <strong>Сумма:</strong> {{ booking.total_price }} сом<br>
+                        <i class="bi bi-info-circle"></i> <strong>Статус:</strong> 
+                        <span class="badge bg-{% if booking.status == 'confirmed' %}success{% else %}warning{% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    После отмены бронирования <strong>{{ booking.seats }} место(а)</strong> 
+                    вернутся в свободный доступ для других пассажиров.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-x-circle"></i> Да, отменить бронирование
+                        </button>
+                        <a href="{% url 'my_trips' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Нет, вернуться назад
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .booking-details {
+        background: linear-gradient(135deg, #fffcf5, #fff);
+        border-left: 4px solid #ffc107;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои поездки - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Поездки, которые я создал</h5>
+            </div>
+            <div class="card-body">
+                {% if trips_as_driver %}
+                    {% for trip in trips_as_driver %}
+                    <div class="card mb-2">
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ trip.origin }} → {{ trip.destination }}</strong><br>
+                                    <small>{{ trip.date|date:"d.m.Y" }} {{ trip.time|time:"H:i" }} | {{ trip.price }} сом | {{ trip.available_seats }} мест</small>
+                                </div>
+                                <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-outline-primary">Просмотр</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted">Вы еще не создали ни одной поездки.</p>
+                    <div class="text-center">
+                        <a href="{% url 'create_trip' %}" class="btn btn-primary">Создать первую поездку</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Мои бронирования</h5>
+            </div>
+            <div class="card-body">
+                {% if bookings_as_passenger %}
+                    {% for booking in bookings_as_passenger %}
+                    <div class="card mb-2">
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ booking.trip.origin }} → {{ booking.trip.destination }}</strong><br>
+                                    <small>
+                                        {{ booking.trip.date|date:"d.m.Y" }} {{ booking.trip.time|time:"H:i" }} | 
+                                        {{ booking.seats }} мест | {{ booking.total_price }} сом
+                                        <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'pending' %}warning{% else %}secondary{% endif %} ms-2">
+                                            {{ booking.get_status_display }}
+                                        </span>
+                                    </small>
+                                </div>
+                                <a href="{% url 'trip_detail' booking.trip.id %}" class="btn btn-sm btn-outline-primary">Просмотр</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted">У вас нет бронирований.</p>
+                    <div class="text-center">
+                        <a href="{% url 'search_trips' %}" class="btn btn-success">Найти поездку</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

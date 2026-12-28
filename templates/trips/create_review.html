@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Оставить отзыв - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="bi bi-star"></i> Оставить отзыв</h4>
+            </div>
+            <div class="card-body">
+                <div class="review-info mb-4 p-3 border rounded bg-light">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4361ee, #3a56d4); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+                                {{ reviewed_user.username|first|upper }}
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">{{ reviewed_user.username }}</h5>
+                            <p class="mb-0">
+                                <small>Пользователь</small>
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if trip %}
+                    <div class="mt-3 pt-3 border-top">
+                        <p class="mb-1">
+                            <i class="bi bi-car-front text-primary"></i>
+                            <strong>Поездка:</strong> {{ trip.origin }} → {{ trip.destination }}
+                        </p>
+                        <p class="mb-0">
+                            <i class="bi bi-calendar text-primary"></i>
+                            <strong>Дата:</strong> {{ trip.date|date:"d.m.Y" }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label d-block mb-3">
+                            <strong>Оценка:</strong>
+                        </label>
+                        <div class="rating-stars">
+                            {% for value, label in form.fields.rating.choices %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="rating"
+                                       id="rating{{ value }}" value="{{ value }}"
+                                       {% if form.rating.value == value %}checked{% endif %}>
+                                <label class="form-check-label" for="rating{{ value }}">
+                                    <div class="star-rating">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= value %}
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            {% else %}
+                                            <i class="bi bi-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="ms-2">{{ label }}</span>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.rating.errors %}
+                            <div class="text-danger small">{{ form.rating.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+    <label class="form-label">
+        <strong>Ваш отзыв:</strong>
+    </label>
+    {{ form.comment }}
+    {% if form.comment.errors %}
+        <div class="text-danger small">{{ form.comment.errors }}</div>
+    {% endif %}
+    <div class="form-text">
+        Опишите ваш опыт взаимодействия с пользователем. Будьте честны и объективны.
+    </div>
+</div>
+
+                    {% if trip %}
+                    <input type="hidden" name="trip" value="{{ trip.id }}">
+                    {% endif %}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-send"></i> Отправить отзыв
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> На главную
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb"></i> Советы для хорошего отзыва:</h5>
+                <ul class="mb-0">
+                    <li>Будьте конкретны - опишите что понравилось или не понравилось</li>
+                    <li>Будьте вежливы и уважительны</li>
+                    <li>Оценивайте только ваш личный опыт</li>
+                    <li>Избегайте оскорблений и ненормативной лексики</li>
+                    <li>Укажите сильные и слабые стороны пользователя</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-stars {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .star-rating {
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check-input:checked + .form-check-label .star-rating i {
+        color: #ffc107 !important;
+    }
+
+    textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .review-info {
+        background: linear-gradient(135deg, #fffcf5, #fff);
+        border-left: 4px solid #ffc107;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Подсветка звезд при наведении
+        const ratingInputs = document.querySelectorAll('input[name="rating"]');
+        
+        ratingInputs.forEach(input => {
+            input.addEventListener('mouseover', function() {
+                const value = parseInt(this.value);
+                highlightStars(value);
+            });
+            
+            input.addEventListener('mouseout', function() {
+                const checkedInput = document.querySelector('input[name="rating"]:checked');
+                if (checkedInput) {
+                    highlightStars(parseInt(checkedInput.value));
+                } else {
+                    resetStars();
+                }
+            });
+            
+            input.addEventListener('change', function() {
+                highlightStars(parseInt(this.value));
+            });
+        });
+        
+        function highlightStars(count) {
+            const allStars = document.querySelectorAll('.star-rating i');
+            allStars.forEach((star, index) => {
+                if (index < count) {
+                    star.classList.add('bi-star-fill');
+                    star.classList.remove('bi-star');
+                } else {
+                    star.classList.add('bi-star');
+                    star.classList.remove('bi-star-fill');
+                }
+            });
+        }
+        
+        function resetStars() {
+            const allStars = document.querySelectorAll('.star-rating i');
+            allStars.forEach(star => {
+                star.classList.add('bi-star');
+                star.classList.remove('bi-star-fill');
+            });
+        }
+    });
+</script>
+{% endblock %}

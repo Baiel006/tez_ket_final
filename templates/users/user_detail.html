@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <div class="avatar-circle mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg,
+                        {% if profile_user.user_type == 'driver' %}#4361ee{% else %}#2ecc71{% endif %},
+                        {% if profile_user.user_type == 'driver' %}#3a56d4{% else %}#27ae60{% endif %});
+                        color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold;">
+                        {{ profile_user.username|first|upper }}
+                    </div>
+                </div>
+
+                <h3 class="mb-2">{{ profile_user.username }}</h3>
+                <p class="mb-3">
+                    <span class="badge bg-{% if profile_user.user_type == 'driver' %}primary{% else %}success{% endif %} fs-6">
+                        {{ profile_user.get_user_type_display }}
+                    </span>
+                </p>
+
+                <div class="user-info text-start">
+                    {% if profile_user.email %}
+                    <p class="mb-2">
+                        <i class="bi bi-envelope text-primary"></i>
+                        <strong>Email:</strong> {{ profile_user.email }}
+                    </p>
+                    {% endif %}
+
+                    {% if profile_user.phone_number %}
+                    <p class="mb-2">
+                        <i class="bi bi-telephone text-primary"></i>
+                        <strong>Телефон:</strong> {{ profile_user.phone_number }}
+                    </p>
+                    {% endif %}
+
+                    {% if profile_user.first_name or profile_user.last_name %}
+                    <p class="mb-2">
+                        <i class="bi bi-person text-primary"></i>
+                        <strong>Имя:</strong>
+                        {% if profile_user.first_name %}{{ profile_user.first_name }}{% endif %}
+                        {% if profile_user.last_name %}{{ profile_user.last_name }}{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <p class="mb-0">
+                        <i class="bi bi-calendar text-primary"></i>
+                        <strong>На сайте с:</strong> {{ profile_user.date_joined|date:"d.m.Y" }}
+                    </p>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- В блоке с кнопками действий (примерно строка 60-80) -->
+<div class="d-grid gap-2 mt-4">
+    {% if user.is_authenticated and user != profile_user %}
+    <a href="{% url 'send_message' profile_user.id %}" class="btn btn-success">
+        <i class="bi bi-chat"></i> Написать сообщение
+    </a>
+    {% if profile_user.user_type == 'driver' %}
+    <a href="{% url 'create_trip' %}" class="btn btn-outline-primary">
+        <i class="bi bi-plus-circle"></i> Предложить поездку
+    </a>
+    {% endif %}
+    {% endif %}
+
+    {% if user == profile_user %}
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> Редактировать профиль
+    </a>
+    {% endif %}
+</div>
+            </div>
+        </div>
+
+        <div class="card shadow mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-shield-check"></i> Статус аккаунта</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-check-circle-fill text-success fs-4 me-3"></i>
+                    <div>
+                        <h6 class="mb-0">Аккаунт подтвержден</h6>
+                        <small class="text-muted">Пользователь прошел регистрацию</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-{% if profile_user.email %}check-circle-fill text-success{% else %}x-circle-fill text-warning{% endif %} fs-4 me-3"></i>
+                    <div>
+                        <h6 class="mb-0">Email</h6>
+                        <small class="text-muted">
+                            {% if profile_user.email %}
+                            Подтвержден
+                            {% else %}
+                            Не указан
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-clock-history fs-4 me-3 text-info"></i>
+                    <div>
+                        <h6 class="mb-0">Последний вход</h6>
+                        <small class="text-muted">
+                            {% if profile_user.last_login %}
+                            {{ profile_user.last_login|timesince }} назад
+                            {% else %}
+                            Не входил
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        {% if profile_user.user_type == 'driver' %}
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-car-front"></i> Поездки этого водителя</h5>
+                <span class="badge bg-primary fs-6">
+                    {{ profile_user.trips_as_driver.count }} поездок
+                </span>
+            </div>
+            <div class="card-body">
+                {% if trips_as_driver %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Маршрут</th>
+                                    <th>Дата</th>
+                                    <th>Цена</th>
+                                    <th>Места</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trip in trips_as_driver %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ trip.origin }} → {{ trip.destination }}</strong>
+                                        {% if trip.car_model %}
+                                        <br><small class="text-muted">{{ trip.car_model }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ trip.date|date:"d.m.Y" }}<br>
+                                        <small class="text-muted">{{ trip.time|time:"H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ trip.price }} сом</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if trip.available_seats > 0 %}primary{% else %}secondary{% endif %}">
+                                            {{ trip.available_seats }} из {{ trip.available_seats|add:trip.bookings.count }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% if user.is_authenticated and user != trip.driver %}
+                                        <a href="{% url 'book_trip' trip.id %}" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check-circle"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if profile_user.trips_as_driver.count > 5 %}
+                    <div class="text-center mt-3">
+                        <a href="{% url 'search_trips' %}?driver={{ profile_user.username }}" class="btn btn-outline-primary">
+                            Показать все поездки
+                        </a>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-car-front display-4 text-muted"></i>
+                        <h4 class="mt-3">Поездок пока нет</h4>
+                        <p class="text-muted">Этот водитель еще не создал ни одной поездки</p>
+
+                        {% if user.is_authenticated and user != profile_user %}
+                        <a href="{% url 'create_trip' %}" class="btn btn-primary">
+                            Предложить совместную поездку
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat"></i> Отзывы о пользователе</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="bi bi-star display-4 text-warning"></i>
+                    <h4 class="mt-3">Отзывов пока нет</h4>
+                    <p class="text-muted">Будьте первым, кто оставит отзыв</p>
+
+                    {% if user.is_authenticated and user != profile_user %}
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                        <i class="bi bi-pencil-square"></i> Оставить отзыв
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Информация</h5>
+            </div>
+            <div class="card-body">
+                <h6>О пользователе:</h6>
+                <p class="text-muted">
+                    {% if profile_user.user_type == 'driver' %}
+                    Этот пользователь является водителем в системе TEZ KET.
+                    Вы можете забронировать места в его поездках или предложить совместную поездку.
+                    {% else %}
+                    Этот пользователь является пассажиром в системе TEZ KET.
+                    Вы можете пригласить его в свою поездку.
+                    {% endif %}
+                </p>
+
+                <h6 class="mt-4">Правила общения:</h6>
+                <ul class="text-muted">
+                    <li>Будьте вежливы и уважительны</li>
+                    <li>Обсуждайте детали поездки заранее</li>
+                    <li>Соблюдайте договоренности</li>
+                    <li>Сообщайте о проблемах администрации</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отзыва -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Оставить отзыв о {{ profile_user.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Оценка</label>
+                        <div class="rating">
+                            <i class="bi bi-star fs-3 text-warning me-1"></i>
+                            <i class="bi bi-star fs-3 text-warning me-1"></i>
+                            <i class="bi bi-star fs-3 text-warning me-1"></i>
+                            <i class="bi bi-star fs-3 text-warning me-1"></i>
+                            <i class="bi bi-star fs-3 text-warning"></i>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reviewText" class="form-label">Текст отзыва</label>
+                        <textarea class="form-control" id="reviewText" rows="3" placeholder="Расскажите о вашем опыте..."></textarea>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="anonCheck">
+                        <label class="form-check-label" for="anonCheck">
+                            Оставить отзыв анонимно
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-warning">Отправить отзыв</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 120px;
+        height: 120px;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0 auto;
+    }
+
+    .user-info p {
+        padding: 5px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .rating i {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .rating i:hover {
+        transform: scale(1.2);
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+    }
+</style>
+
+<script>
+    // Рейтинг звездами
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.rating i');
+        let selectedRating = 0;
+
+        stars.forEach((star, index) => {
+            star.addEventListener('click', function() {
+                selectedRating = index + 1;
+
+                stars.forEach((s, i) => {
+                    if (i <= index) {
+                        s.classList.add('bi-star-fill');
+                        s.classList.remove('bi-star');
+                    } else {
+                        s.classList.add('bi-star');
+                        s.classList.remove('bi-star-fill');
+                    }
+                });
+            });
+
+            star.addEventListener('mouseover', function() {
+                stars.forEach((s, i) => {
+                    if (i <= index) {
+                        s.classList.add('bi-star-fill');
+                        s.classList.remove('bi-star');
+                    }
+                });
+            });
+
+            star.addEventListener('mouseout', function() {
+                stars.forEach((s, i) => {
+                    if (i >= selectedRating) {
+                        s.classList.add('bi-star');
+                        s.classList.remove('bi-star-fill');
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% if user.is_authenticated and user != profile_user %}
+<div class="mt-4">
+    <a href="{% url 'send_message' profile_user.id %}" class="btn btn-primary">
+        <i class="bi bi-chat"></i> Написать сообщение
+    </a>
+</div>
+{% endif %}
+<!-- После информации о пользователе добавьте: -->
+<div class="card shadow mt-3">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-star"></i> Рейтинг и отзывы</h5>
+    </div>
+    <div class="card-body">
+        {% with reviews=profile_user.reviews.all %}
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="display-4 text-warning">
+                    {% if reviews %}
+                        {{ profile_user.reviews.all|dictsort:"rating"|slice:":1"|first|default:0 }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-0">Средний рейтинг</p>
+            </div>
+            <div class="col-md-4">
+                <div class="display-4 text-primary">{{ reviews.count }}</div>
+                <p class="text-muted mb-0">Всего отзывов</p>
+            </div>
+            <div class="col-md-4">
+                {% if user.is_authenticated and user != profile_user %}
+                <a href="{% url 'create_review' profile_user.id %}" class="btn btn-warning mt-3">
+                    <i class="bi bi-pencil-square"></i> Оставить отзыв
+                </a>
+                {% endif %}
+                <a href="{% url 'user_reviews' profile_user.username %}" class="btn btn-outline-primary mt-3">
+                    <i class="bi bi-chat-square-text"></i> Все отзывы
+                </a>
+            </div>
+        </div>
+
+        {% if reviews %}
+        <div class="mt-4">
+            <h6>Последние отзывы:</h6>
+            <div class="row">
+                {% for review in reviews|slice:":3" %}
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="mb-2">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                    <i class="bi bi-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="card-text small">{{ review.comment|truncatechars:100 }}</p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    {{ review.reviewer.username }} • {{ review.created_at|date:"d.m.Y" }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+    </div>
+</div>

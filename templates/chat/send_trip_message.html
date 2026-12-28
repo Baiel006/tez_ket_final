@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщение о поездке - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-chat-text"></i> Написать водителю</h4>
+            </div>
+            <div class="card-body">
+                <div class="trip-info mb-4 p-3 border rounded bg-light">
+                    <h5 class="mb-2">Поездка: {{ trip.origin }} → {{ trip.destination }}</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <i class="bi bi-calendar"></i> <strong>Дата:</strong> {{ trip.date|date:"d.m.Y" }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="bi bi-clock"></i> <strong>Время:</strong> {{ trip.time|time:"H:i" }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="bi bi-cash"></i> <strong>Цена:</strong> {{ trip.price }} сом
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <i class="bi bi-person-check"></i> <strong>Свободных мест:</strong> {{ trip.available_seats }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="bi bi-person"></i> <strong>Водитель:</strong> {{ trip.driver.username }}
+                            </p>
+                            {% if trip.driver.phone_number %}
+                            <p class="mb-0">
+                                <i class="bi bi-telephone"></i> <strong>Телефон:</strong> {{ trip.driver.phone_number }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if existing_booking %}
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle"></i>
+                    У вас уже есть бронирование в этой поездке. Статус: 
+                    <strong>{{ existing_booking.get_status_display }}</strong>
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ваше сообщение водителю:</label>
+                        {{ form.message }}
+                        <div class="form-text">
+                            Пример: "Здравствуйте! Интересуюсь вашей поездкой. Можно ли взять 2 места?"
+                        </div>
+                        {% if form.message.errors %}
+                            <div class="text-danger small">{{ form.message.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <input type="hidden" name="recipient" value="{{ trip.driver.id }}">
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send"></i> Отправить сообщение водителю
+                        </button>
+                        <a href="{% url 'trip_detail' trip.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Вернуться к поездке
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <h5><i class="bi bi-question-circle"></i> Частые вопросы к водителям:</h5>
+                <ul class="mb-0">
+                    <li>Можно ли взять дополнительный багаж?</li>
+                    <li>Есть ли остановки в пути?</li>
+                    <li>Можно ли сделать остановку в конкретном месте?</li>
+                    <li>Какая марка и модель автомобиля?</li>
+                    <li>Есть ли детское кресло?</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    .trip-info {
+        background: linear-gradient(135deg, #f8f9ff, #fff);
+        border-left: 4px solid #4361ee;
+    }
+</style>
+{% endblock %}

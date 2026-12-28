@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 mb-3">TEZ KET</h1>
+    <p class="lead">Находите попутчиков для поездок по Кыргызстану</p>
+    
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form action="{% url 'search_trips' %}" method="get" class="row g-3">
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" name="q" placeholder="Откуда?">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" name="destination" placeholder="Куда?">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Найти
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-car-front display-4 text-primary"></i>
+                <h4 class="card-title mt-3">Для водителей</h4>
+                <p class="card-text">Находите пассажиров для совместных поездок и делите расходы</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_trip' %}" class="btn btn-primary">Создать поездку</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary">Войти чтобы создать</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-people display-4 text-success"></i>
+                <h4 class="card-title mt-3">Для пассажиров</h4>
+                <p class="card-text">Находите поездки по выгодным ценам и удобным маршрутам</p>
+                <a href="{% url 'search_trips' %}" class="btn btn-success">Найти поездку</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-shield-check display-4 text-warning"></i>
+                <h4 class="card-title mt-3">Безопасно</h4>
+                <p class="card-text">Проверенные пользователи и безопасные поездки по всему Кыргызстану</p>
+                <a href="#" class="btn btn-warning">Узнать больше</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if upcoming_trips %}
+<div class="mt-5">
+    <h3>Ближайшие поездки</h3>
+    <div class="row">
+        {% for trip in upcoming_trips %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ trip.origin }} → {{ trip.destination }}</h5>
+                    <p class="card-text">
+                        <i class="bi bi-calendar"></i> {{ trip.date|date:"d.m.Y" }} 
+                        <i class="bi bi-clock ms-3"></i> {{ trip.time|time:"H:i" }}
+                    </p>
+                    <p class="card-text">
+                        <i class="bi bi-person"></i> {{ trip.driver.username }}
+                        <span class="ms-3"><i class="bi bi-cash"></i> {{ trip.price }} сом</span>
+                        <span class="ms-3"><i class="bi bi-person-check"></i> {{ trip.available_seats }} мест</span>
+                    </p>
+                    <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

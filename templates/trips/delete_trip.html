@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить поездку - TEZ KET{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Подтверждение удаления</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h5><i class="bi bi-exclamation-octagon-fill"></i> Внимание!</h5>
+                    <p class="mb-0">Вы собираетесь удалить поездку. Это действие необратимо.</p>
+                </div>
+
+                <div class="trip-details p-4 mb-4 border rounded bg-light">
+                    <h5>{{ trip.origin }} → {{ trip.destination }}</h5>
+                    <p class="mb-2">
+                        <i class="bi bi-calendar"></i> <strong>Дата:</strong> {{ trip.date|date:"d.m.Y" }}<br>
+                        <i class="bi bi-clock"></i> <strong>Время:</strong> {{ trip.time|time:"H:i" }}<br>
+                        <i class="bi bi-cash"></i> <strong>Цена:</strong> {{ trip.price }} сом<br>
+                        <i class="bi bi-person-check"></i> <strong>Свободных мест:</strong> {{ trip.available_seats }}<br>
+                        <i class="bi bi-people"></i> <strong>Бронирований:</strong> {{ bookings_count }}
+                    </p>
+                </div>
+
+                {% if bookings_count > 0 %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle"></i>
+                    При удалении поездки <strong>{{ bookings_count }} бронирований</strong> будут автоматически отменены.
+                    Пассажиры получат уведомление об отмене.
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Да, удалить поездку
+                        </button>
+                        <a href="{% url 'my_trips' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Нет, отменить удаление
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .trip-details {
+        background: linear-gradient(135deg, #fff8f8, #fff);
+        border-left: 4px solid #dc3545;
+    }
+
+    .btn-lg {
+        padding: 12px 24px;
+        font-size: 1.1rem;
+    }
+</style>
+{% endblock %}
